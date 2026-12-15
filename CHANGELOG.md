@@ -47,6 +47,10 @@ All notable changes to `payload-theme` are documented here. The format follows
   theme got it closed on every load with no way to change that from the
   panel. The chip now saves `{ open }` under `nav` exactly as Payload's
   toggler does (merged, so the stored group states survive).
+- **`customizer` option** — `boolean`, default `true` (#20). `false` removes
+  the live theme customizer from the header, so every user sees the look
+  your config defines. Overrides a browser saved while the customizer was on
+  are no longer applied, so nobody is left with a look they can't reset.
 
 ## [0.11.0] — 2026-11-13
 
