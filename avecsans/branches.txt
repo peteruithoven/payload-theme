@@ -1,0 +1,25 @@
+# Branches merged into `release` on top of upstream/main, in this order.
+# One per line, as named on origin (the fork). Remove a branch once
+# upstream has merged it. Lines starting with # are ignored.
+feat/customizer-option
+fix/table-cells-middle
+fix/rich-text-menus-in-cards
+fix/select-search-input-ring
+fix/action-button-label-centering
+fix/icon-button-radius
+fix/list-actions-reserve
+feat/concentric-select-options
+fix/filter-value-inputs
+fix/read-only-toggles
+fix/checked-toggle-thumb-gap
+fix/logged-out-theme-tokens
+fix/block-search-input
+fix/drawer-corner-tint
+feat/block-icons
+fix/relationship-chips-in-view
+fix/multi-select-radius
+fix/relationship-tooltips
+fix/chip-button-radius
+feat/concentric-popup-items
+fix/date-picker-outside-field
+fix/timezone-select

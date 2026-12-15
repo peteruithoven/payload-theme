@@ -1,0 +1,69 @@
+name: Release @avecsans/payload-theme
+
+# Publishes the `release` branch as @avecsans/payload-theme when a tag like
+# v0.11.0-avecsans.1 is pushed. The part before -avecsans must match the
+# version in packages/payload-theme/package.json, the upstream version the
+# release is built on. See avecsans/README.md.
+#
+# Uses npm trusted publishing (OIDC): no token, but the package's settings on
+# npmjs.com must list this repository and workflow file as trusted publisher.
+on:
+  push:
+    tags:
+      - 'v*-avecsans.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    if: github.repository == 'peteruithoven/payload-theme'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write # trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Use an npm with trusted publishing
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm --filter payload-theme test
+
+      - name: Name and version the package
+        working-directory: packages/payload-theme
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          upstream_version="$(node -p 'require("./package.json").version')"
+          if [ "${version%%-avecsans.*}" != "$upstream_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match the upstream version $upstream_version"
+            exit 1
+          fi
+          npm pkg set \
+            name=@avecsans/payload-theme \
+            version="$version" \
+            repository.url=git+https://github.com/peteruithoven/payload-theme.git \
+            homepage=https://github.com/peteruithoven/payload-theme/tree/release#readme \
+            bugs.url=https://github.com/peteruithoven/payload-theme/issues
+
+      # pnpm pack resolves workspace: and catalog: versions; npm publishes the
+      # tarball, since it does trusted publishing.
+      - name: Pack
+        working-directory: packages/payload-theme
+        run: pnpm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Publish
+        run: npm publish "$RUNNER_TEMP"/avecsans-payload-theme-*.tgz --access public --provenance --tag latest
