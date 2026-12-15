@@ -10,7 +10,8 @@
 #   avecsans/build-release.sh --continue  after resolving a conflict
 #
 # Conflicts between branches are recorded with git rerere, so each one only
-# has to be resolved once. Nothing is pushed; see avecsans/README.md.
+# has to be resolved once, and CHANGELOG.md is merged by keeping both sides'
+# additions. Nothing is pushed; see avecsans/README.md.
 set -euo pipefail
 
 publish_branch=avecsans
@@ -22,6 +23,12 @@ fi
 
 git config rerere.enabled true
 git config rerere.autoupdate true
+
+# Every pull request adds to the changelog's Unreleased section: keep both
+# sides' lines instead of stopping at a conflict. Local to this clone.
+attributes="$(git rev-parse --git-common-dir)/info/attributes"
+mkdir -p "$(dirname "$attributes")"
+grep -qx 'CHANGELOG.md merge=union' "$attributes" 2>/dev/null || echo 'CHANGELOG.md merge=union' >> "$attributes"
 
 if [ "${1:-}" = "--continue" ]; then
   if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
@@ -39,7 +46,7 @@ if [ "${1:-}" = "--continue" ]; then
 else
   git fetch upstream
   git fetch origin --prune
-  git checkout -B release upstream/main
+  git checkout --no-track -B release upstream/main
 fi
 
 branches=$(git show "$publish_branch:avecsans/branches.txt" | sed -e 's/#.*//' -e 's/[[:space:]]//g' | grep -v '^$')
